@@ -1,12 +1,11 @@
-# 🎬 ClipFlow AI — Automated 2D Animation & Video Generation Engine
+# 🎬 ClipFlow AI — Automated 2D Video Generator
 
 ![Status](https://img.shields.io/badge/Status-Public%20Beta-orange?style=flat-square)
 ![Version](https://img.shields.io/badge/Version-v1.0--beta-blue?style=flat-square)
-![Security](https://img.shields.io/badge/Security-Hardened%20Pipeline-brightgreen?style=flat-square)
 
-> **Note:** This repository serves as an architectural overview and showcase for **ClipFlow AI**. The production source code is kept private.
+> **Note:** This repository shows the system architecture of **ClipFlow AI**. The source code is private.
 
-**ClipFlow AI** is an automated end-to-end video production platform built as a Telegram Bot and Mini App. It transforms a simple text prompt into a fully voiced, 1080×1920 animated 2D video (YouTube Shorts / Instagram Reels) in under 60 seconds.
+**ClipFlow AI** is a Telegram Bot and Mini App that turns a short text idea into a 1080×1920 animated 2D video (for YouTube Shorts & Reels) with voiceover in under 60 seconds.
 
 ---
 
@@ -14,57 +13,90 @@
 
 ```mermaid
 flowchart TD
-    U([👤 Telegram Mini App<br/>localStorage Draft Persistence]) --> API[🤖 FastAPI & Bot Gateway<br/>Auth • Balance Check • 6 scripts/hr]
+    U([👤 Telegram Mini App<br/>Auto-saves drafts in localStorage]) --> API[🤖 FastAPI Backend & Bot<br/>Checks Balance & 6/hr Limit]
 
-    subgraph SEC [🛡️ Security & Cost-Protection Gate]
+    API --> CHECK{🛡️ Prompt Safety Check<br/>Blocks bad or unsafe topics}
+    CHECK -->|Blocked| X1([❌ Rejected • 0 Tokens Used])
+    CHECK -->|OK| Q[(⚙️ Task Queue • SQLite)]
+
+    subgraph AI [🧠 AI & Voice APIs]
         direction TB
-        API --> MOD{🛡️ Moderation & Limits<br/>NSFW • Jailbreak • SQLi}
-        MOD -->|Blocked • 0 Token| X1([❌ Request Rejected])
+        Q --> LLM[🧠 OpenRouter API<br/>DeepSeek V4.1 Flash • Hybrid AI<br/>Claude Sonnet 5.6 reserved]
+        LLM --> CODE{🔒 Safe Code Check<br/>Blocks unsafe JS code}
+        CODE -->|Unsafe| X2([❌ Blocked])
+        Q --> TTS[🎙️ Voice APIs<br/>Standard TTS • ElevenLabs API]
     end
 
-    MOD -->|Approved| Q[(⚙️ Task Queue & SQLite WAL)]
-
-    subgraph AI [🧠 AI Generation & Sandbox Layer]
-        direction TB
-        Q --> LLM[🧠 DeepSeek V4.1 Flash / Hybrid AI<br/>Free Script • Claude Sonnet 5.6 Reserved]
-        LLM --> RCE{🔒 RCE & Sandbox Guard<br/>Blocks Unsafe JS / Runtime}
-        RCE -->|Malicious Code| X2([❌ Blocked & Logged])
-        Q --> TTS[🎙️ Dual Voice Engine<br/>Standard TTS: 10 Clip • ElevenLabs: 20 Clip]
-    end
-
-    RCE -->|Sanitized JSX/SVG| REM[🎞️ Remotion + FFmpeg<br/>1080×1920 MP4 • 1 Free Retry]
-    TTS -->|MP3 Audio| REM
-    REM --> OUT([✅ Final Video Delivered to User])
+    CODE -->|Clean Code| REM[🎞️ Remotion + FFmpeg<br/>Renders 1080×1920 MP4]
+    TTS -->|Audio MP3| REM
+    REM --> OUT([✅ Video Sent to User])
 
     classDef client fill:#1e3a8a,stroke:#60a5fa,stroke-width:2px,color:#ffffff;
     classDef gateway fill:#0f766e,stroke:#2dd4bf,stroke-width:2px,color:#ffffff;
-    classDef security fill:#7c2d12,stroke:#fb923c,stroke-width:2px,color:#ffffff;
+    classDef check fill:#7c2d12,stroke:#fb923c,stroke-width:2px,color:#ffffff;
     classDef danger fill:#7f1d1d,stroke:#f87171,stroke-width:2px,color:#ffffff;
     classDef ai fill:#4c1d95,stroke:#a78bfa,stroke-width:2px,color:#ffffff;
     classDef render fill:#14532d,stroke:#4ade80,stroke-width:2px,color:#ffffff;
 
     class U,OUT client;
     class API,Q gateway;
-    class MOD,RCE security;
+    class CHECK,CODE check;
     class X1,X2 danger;
     class LLM,TTS ai;
     class REM render;
 ```
 
-### 💰 Models & Resource Allocation
+### 💰 Models & Pricing
 
-| Stage | Model / Engine | Cost & Token Policy |
+| Step | Model / API | Cost |
 | :--- | :--- | :--- |
-| **Security Gate** | Moderation + Rate Limiter | **0 tokens** on blocked requests (max **6 scripts/hr**) |
-| **Script & 2D Code** | **DeepSeek V4.1 Flash** / **Hybrid AI** | **Free** for users (OpenRouter cost-optimized routing) |
-| **Pro Animation** | **Claude Sonnet 5.6** | Reserved tier (higher token budget) |
-| **Voiceover** | **Standard TTS** / **ElevenLabs Pro** | **10 Clip** / **20 Clip** (charged only on video order) |
-| **Video Render** | **Remotion** + **FFmpeg** | Server compute (**1 free retry** per video) |
+| **Script & 2D Code** | **DeepSeek V4.1 Flash** / **Hybrid AI** (OpenRouter API) | **Free** for users (max 6 scripts/hour) |
+| **Pro Animation** | **Claude Sonnet 5.6** (OpenRouter API) | Reserved tier |
+| **Voiceover** | **Standard TTS** / **ElevenLabs API** | **10 Clip** / **20 Clip** |
+| **Video Render** | **Remotion** + **FFmpeg** | Included (**1 free retry** per video) |
 
 ---
 
-## 🛡️ Cybersecurity & Cost Protection
+## 🛡️ Safety & Cost Control
 
-- **Pre-Generation Gate:** Verifies user balance, enforces an hourly rate limit (**6 scripts/hour**), and filters NSFW, leetspeak bypasses, prompt injections, and SQLi before any LLM tokens are consumed.
-- **RCE & Code Sandbox:** Inspects AI-generated JSX/SVG animation code prior to Remotion rendering, blocking dangerous runtime execution patterns.
-- **Server-Side Billing:** Final video cost is always calculated and deducted
+- **Bad Prompt Filter:** Blocks inappropriate topics before calling any AI API, so no tokens are wasted.
+- **Safe Code Check:** Scans AI-generated animation code before rendering to make sure it cannot harm the server.
+- **Balance & Hourly Limit:** Checks user balance on the backend and limits script generation to **6 per hour**.
+- **Auto-Save Drafts:** Saves scripts in `localStorage` so reloading the Mini App does not erase the user's work.
+
+---
+
+## ⚙️ Key Features
+
+- **Smart AI Routing:** Uses OpenRouter API to pick fast, low-cost models (**DeepSeek V4.1 Flash**, **Hybrid AI**, **Claude Sonnet 5.6**).
+- **2D Code Animation:** AI writes React + SVG animations, and **Remotion** renders them into HD video on the server.
+- **Two Voice Options:** Affordable Standard TTS (10 Clip) and natural **ElevenLabs** voices (20 Clip).
+- **Fast Background Worker:** The API responds immediately while a separate worker renders the video in the background.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend & Bot** | Python, FastAPI, Aiogram / Telegram Bot API |
+| **Video Rendering** | Remotion (React, TypeScript), SVG, FFmpeg |
+| **AI & Voice APIs** | OpenRouter API (DeepSeek V4.1 Flash, Claude Sonnet 5.6), ElevenLabs API, Edge TTS |
+| **Database & Server** | SQLite (WAL mode), Linux VPS, Systemd, Nginx |
+
+---
+
+## 🚀 Live Demo
+
+Try it on Telegram: **[@ClipFlow_robot](https://t.me/ClipFlow_robot)**
+
+---
+
+## 🗺️ Roadmap
+
+- [x] **Core Engine (Beta):** Text-to-2D animated video with Uzbek voiceovers (Telegram Bot + Mini App)
+- [x] **Safety & Cost Control:** Prompt filter, safe code check, 6/hr limit, and `localStorage` draft saving
+- [ ] **YouTube Auto-Upload:** Publish videos directly to YouTube Shorts via YouTube Data API v3
+- [ ] **AI Video Consultant:** Built-in assistant for better hooks, scripts, and video ideas
+- [ ] **AI Image Generation:** Generate custom images and thumbnails for scenes
+- [ ] **Web & Android App:** Standalone website and `.apk` mobile app
