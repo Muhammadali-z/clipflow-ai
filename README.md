@@ -14,29 +14,29 @@
 
 ```mermaid
 flowchart TD
-    U[👤 User / Telegram Mini App<br/>localStorage Draft Persistence] -->|Prompt & Voice Selection| API[🤖 Telegram Bot & FastAPI Backend]
-    
+    U[👤 User / Telegram Mini App<br/>Local Draft Persistence] -->|Prompt & Voice Selection| API[🤖 Telegram Bot & API Gateway]
+
     subgraph SEC_GATE [🛡️ Security & Cost-Protection Gate]
         API -->|1. Auth & Balance Check| BAL{💰 Balance >= Cost?}
         BAL -->|No| X1[❌ 403 Insufficient Balance]
         BAL -->|Yes| RL{⏱️ Rate Limiter<br/>6 scripts / hour}
         RL -->|Exceeded| X2[❌ 429 Rate Limit]
-        RL -->|OK| MOD[🛡️ Moderation Layer<br/>18+, Jailbreak, SQLi, Leetspeak]
+        RL -->|OK| MOD[🛡️ Moderation Layer<br/>NSFW, Jailbreak, SQLi, Bypass Filter]
         MOD -->|Blocked| X3[❌ Unsafe Content Rejected]
     end
 
-    MOD -->|Approved| Q[(⚙️ Task Queue & SQLite WAL)]
+    MOD -->|Approved| Q[(⚙️ Task Queue & Database)]
     Q -->|2. Pick Job| W[⚡ Background Worker]
 
     subgraph AI_PIPELINE [🧠 AI Generation & Sandbox Pipeline]
-        W -->|3. Script & 2D SVG/JSX| LLM[🧠 OpenRouter LLMs<br/>DeepSeek V4.1 Flash / Hybrid / Claude]
-        LLM -->|4. AST / Regex Scan| RCE{🔒 RCE & Sandbox Filter<br/>Blocks process.env, eval, require, Function}
+        W -->|3. Script & 2D SVG/JSX| LLM[🧠 LLM Routing<br/>DeepSeek / Hybrid / Claude]
+        LLM -->|4. Code Inspection| RCE{🔒 RCE & Sandbox Filter<br/>Blocks Unsafe Runtime APIs}
         RCE -->|Malicious Code| X4[❌ Blocked & Logged]
-        W -->|5. Voiceover| TTS[🎙️ Dual TTS Engine<br/>Standard TTS / ElevenLabs Pro]
+        W -->|5. Voiceover| TTS[🎙️ Dual TTS Engine<br/>Standard TTS / Pro Voice]
     end
 
     RCE -->|Sanitized React/SVG| REM[🎞️ Remotion Render Engine<br/>Headless Chromium + FFmpeg]
-    TTS -->|MP3 Audio Track| REM
+    TTS -->|Audio Track| REM
 
     REM -->|6. Final 1080x1920 MP4| API
     API -->|7. Deliver Video| U
@@ -46,22 +46,22 @@ flowchart TD
 
 ## 🛡️ Cybersecurity & Cost Protection
 
-Because ClipFlow AI dynamically generates and renders executable React/JSX animation code from user prompts, the backend enforces a multi-layered defense pipeline:
+Because ClipFlow AI dynamically generates and renders animated 2D scenes from user prompts, the platform applies multi-layer protection before any heavy compute or paid API call runs:
 
-- **Input Moderation (`moderation.py`):** Multi-language filter blocking NSFW/18+ content, leetspeak bypasses, prompt injection (jailbreaks), and SQLi attempts before any LLM tokens are spent.
-- **RCE & Sandbox Guard (`security.py`):** Inspects AI-generated JSX/SVG code prior to Remotion rendering, strictly blocking dangerous runtime primitives (`process.env`, `require()`, `eval()`, `new Function`).
-- **Token & Balance Protection (`api.py`):** Enforces pre-generation balance verification, server-side pricing calculation (preventing client-side tampering), and an hourly rate limit (**6 script generations/hour**) to prevent API abuse.
-- **Client-Side Resilience (`localStorage`):** Automatically persists generated script drafts in the Telegram Mini App so accidental page reloads do not lose work or waste redundant LLM calls.
+- **Input Moderation:** Blocks NSFW/18+ content, obfuscated bypasses, prompt injections, and injection attempts before LLM generation.
+- **RCE & Sandbox Guard:** Scans generated animation code prior to rendering to block dangerous runtime execution patterns.
+- **Token & Balance Protection:** Verifies user balance upfront, enforces server-side pricing, and applies hourly generation limits to prevent abuse.
+- **Client-Side Resilience:** Keeps generated script drafts in local browser storage so accidental reloads do not waste work or repeat LLM calls.
 
 ---
 
 ## ⚙️ Key Technical Highlights
 
-- **Multi-Model LLM Routing:** Dynamically routes requests via OpenRouter (DeepSeek V4.1 Flash, Hybrid AI, Claude) with cost-optimized provider sorting (`sort: price`) and token guardrails.
+- **Multi-Model LLM Routing:** Dynamically routes requests with cost-aware provider selection and token guardrails.
 - **Programmatic 2D Animation:** Generates custom React/TypeScript + inline SVG animations rendered server-side using **Remotion**.
-- **Flexible Voiceover Tiers:** Supports both cost-effective Standard TTS and premium **ElevenLabs Pro** voices with curated Uzbek voice profiles.
-- **Asynchronous Processing:** Decoupled FastAPI backend and background worker architecture for fast API responses (`< 0.2s`) while handling heavy video rendering asynchronously.
-- **Built-in Economy & Admin Analytics:** Virtual Clip Coin balance management, automated moderation, and real-time usage tracking.
+- **Flexible Voiceover Tiers:** Supports both cost-effective Standard TTS and premium Pro voices.
+- **Asynchronous Processing:** Decoupled API and background worker architecture for fast responses alongside heavy rendering.
+- **Built-in Economy & Admin Analytics:** Virtual coin balance management, automated moderation, and usage tracking.
 
 ---
 
@@ -69,10 +69,10 @@ Because ClipFlow AI dynamically generates and renders executable React/JSX anima
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Backend & Bot** | Python, FastAPI, Aiogram / Telegram Bot API |
-| **Security & Moderation** | Custom Regex/AST RCE Sandbox, Prompt Injection & Content Filter, Rate Limiter |
+| **Backend & Bot** | Python, FastAPI, Telegram Bot API |
+| **Security & Moderation** | Content Filter, Code Sandbox Guard, Rate Limiter |
 | **Video & Animation** | Remotion (React, TypeScript), Inline SVG, FFmpeg |
-| **AI & Audio** | OpenRouter API (DeepSeek V4.1 Flash, Claude, Gemini), ElevenLabs TTS, Edge TTS |
+| **AI & Audio** | Multi-Model LLM APIs, Standard TTS, Pro Voice TTS |
 | **Database & Infra** | SQLite (WAL mode), Linux VPS, Systemd, Nginx |
 
 ---
@@ -85,8 +85,8 @@ Try it directly on Telegram: **[@ClipFlow_robot](https://t.me/ClipFlow_robot)**
 
 ## 🗺️ Roadmap
 
-- [x] **Core Engine (Beta):** Text-to-2D animated video generation with Uzbek TTS (Telegram Bot + Mini App)
-- [x] **Security & Cost Hardening:** RCE sandbox filtering, content moderation, hourly rate-limiting, balance guardrails, and `localStorage` draft persistence
+- [x] **Core Engine (Beta):** Text-to-2D animated video generation with voiceovers (Telegram Bot + Mini App)
+- [x] **Security & Cost Hardening:** Code sandbox filtering, content moderation, hourly rate-limiting, balance guardrails, and local draft persistence
 - [ ] **YouTube Auto-Upload:** Direct video publishing to YouTube Shorts via YouTube Data API v3 from inside the Mini App
 - [ ] **AI Video Consultant:** Built-in AI assistant for viral hooks, script optimization, and content strategy
 - [ ] **AI Image Generation:** Dedicated image generation module for thumbnails, scenes, and visual assets
