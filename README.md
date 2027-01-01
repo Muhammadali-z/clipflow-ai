@@ -1,4 +1,6 @@
 # clipflow-ai
+![Status](https://img.shields.io/badge/Status-Public%20Beta-orange?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v1.0--beta-blue?style=flat-square)
 Automated AI 2D Animation &amp; Video Generation Platform (Telegram Bot + Mini App)
 # 🎬 ClipFlow AI — Automated 2D Animation & Video Generation Engine
 
@@ -56,3 +58,12 @@ flowchart TD
 ## 🚀 Live Demo
 
 Try it directly on Telegram: **[@ClipFlow_robot](https://t.me/ClipFlow_robot)**
+---
+
+## 🗺️ Roadmap (Upcoming Features)
+
+- [x] **Core Engine (Beta):** Text-to-2D animated video generation with Uzbek TTS (Telegram Bot + Mini App)
+- [ ] **YouTube Auto-Upload:** Direct video publishing to YouTube Shorts via YouTube Data API v3 from inside the Mini App
+- [ ] **AI Video Consultant:** Built-in AI assistant for viral hooks, script optimization, and content strategy
+- [ ] **AI Image Generation:** Dedicated image generation module for thumbnails, scenes, and visual assets
+- [ ] **Cross-Platform Expansion:** Standalone Web platform and Android (`.apk`) application
